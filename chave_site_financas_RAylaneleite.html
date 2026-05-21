@@ -1,0 +1,760 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Finanças Hub - Power BI Style</title>
+    <!-- Chart.js para os Gráficos -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <!-- Lucide Icons para os Ícones -->
+    <script src="https://unpkg.com/lucide@latest"></script>
+    
+    <style>
+        :root {
+            --bg-principal: #0b0f19;
+            --bg-card: rgba(17, 24, 39, 0.7);
+            --border-glass: rgba(255, 255, 255, 0.08);
+            --roxo-neon: #a855f7;
+            --roxo-glow: rgba(168, 85, 247, 0.4);
+            --verde-esmeralda: #10b981;
+            --vermelho-saida: #ef4444;
+            --texto-purity: #f3f4f6;
+            --texto-muted: #9ca3af;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+
+        body {
+            background-color: var(--bg-principal);
+            color: var(--texto-purity);
+            min-height: 100vh;
+            display: flex;
+            background: radial-gradient(circle at top right, rgba(168, 85, 247, 0.15), transparent 40%),
+                        radial-gradient(circle at bottom left, rgba(16, 185, 129, 0.05), transparent 50%),
+                        #090d16; /* Corrigido: adicionado ponto e vírgula aqui */
+        }
+
+        /* --- SIDEBAR (Estilo Power BI) --- */
+        aside {
+            width: 280px;
+            background: rgba(10, 15, 26, 0.8);
+            backdrop-filter: blur(12px);
+            border-right: 1px solid var(--border-glass);
+            padding: 2rem 1rem;
+            display: flex;
+            flex-direction: column;
+            gap: 2rem;
+        }
+
+        .logo {
+            font-size: 1.4rem;
+            font-weight: 700;
+            letter-spacing: 1px;
+            background: linear-gradient(to right, var(--roxo-neon), var(--verde-esmeralda));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            padding-left: 0.5rem;
+        }
+
+        .nav-section {
+            display: flex;
+            flex-direction: column;
+            gap: 0.5rem;
+        }
+
+        .nav-section-title {
+            font-size: 0.75rem;
+            text-transform: uppercase;
+            color: var(--texto-muted);
+            letter-spacing: 1.5px;
+            padding-left: 0.5rem;
+            margin-bottom: 0.5rem;
+        }
+
+        .nav-btn {
+            background: transparent;
+            border: 1px solid transparent;
+            color: var(--texto-muted);
+            padding: 0.75rem 1rem;
+            border-radius: 8px;
+            cursor: pointer;
+            text-align: left;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            transition: all 0.3s ease;
+            width: 100%;
+        }
+
+        .nav-btn:hover {
+            color: var(--texto-purity);
+            background: rgba(255, 255, 255, 0.03);
+            border-color: rgba(168, 85, 247, 0.2);
+            box-shadow: 0 0 10px rgba(168, 85, 247, 0.1);
+        }
+
+        .nav-btn.active {
+            background: rgba(168, 85, 247, 0.15);
+            color: #fff;
+            border-left: 4px solid var(--roxo-neon);
+            border-top-color: var(--border-glass);
+            border-right-color: var(--border-glass);
+            border-bottom-color: var(--border-glass);
+            box-shadow: 0 0 15px var(--roxo-glow);
+        }
+
+        .sub-menu {
+            max-height: 200px;
+            overflow-y: auto;
+            padding-left: 1rem;
+            display: flex;
+            flex-direction: column;
+            gap: 0.25rem;
+        }
+
+        /* Custom Scrollbar para os submenus */
+        .sub-menu::-webkit-scrollbar {
+            width: 4px;
+        }
+        .sub-menu::-webkit-scrollbar-thumb {
+            background: var(--border-glass);
+            border-radius: 4px;
+        }
+
+        /* --- CONTAINER PRINCIPAL --- */
+        main {
+            flex-grow: 1;
+            padding: 2rem;
+            overflow-y: auto;
+            max-height: 100vh;
+        }
+
+        header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 2rem;
+        }
+
+        .view-title {
+            font-size: 1.75rem;
+            font-weight: 600;
+        }
+
+        /* --- CARDS DE RESUMO --- */
+        .summary-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+            gap: 1.5rem;
+            margin-bottom: 2rem;
+        }
+
+        .card {
+            background: var(--bg-card);
+            backdrop-filter: blur(16px);
+            border: 1px solid var(--border-glass);
+            border-radius: 16px;
+            padding: 1.5rem;
+            transition: transform 0.3s ease, box-shadow 0.3s ease;
+        }
+
+        .card:hover {
+            transform: translateY(-2px);
+            border-color: rgba(168, 85, 247, 0.2);
+            box-shadow: 0 8px 24px rgba(0, 0, 0, 0.2);
+        }
+
+        .card-header {
+            display: flex;
+            justify-content: space-between;
+            color: var(--texto-muted);
+            font-size: 0.875rem;
+            margin-bottom: 0.75rem;
+        }
+
+        .card-value {
+            font-size: 1.75rem;
+            font-weight: 700;
+        }
+
+        /* --- LAYOUT EM DUAS COLUNAS (Form e Tabela/Gráficos) --- */
+        .content-grid {
+            display: grid;
+            grid-template-columns: 1fr 2fr;
+            gap: 1.5rem;
+            align-items: start;
+        }
+
+        .content-grid.full-width {
+            grid-template-columns: 1fr;
+        }
+
+        /* --- FORMULÁRIO GLASS --- */
+        form {
+            display: flex;
+            flex-direction: column;
+            gap: 1.25rem;
+        }
+
+        .form-group {
+            display: flex;
+            flex-direction: column;
+            gap: 0.5rem;
+        }
+
+        label {
+            font-size: 0.85rem;
+            color: var(--texto-muted);
+        }
+
+        input, select {
+            background: rgba(255, 255, 255, 0.05);
+            border: 1px solid var(--border-glass);
+            padding: 0.75rem 1rem;
+            border-radius: 8px;
+            color: #fff;
+            outline: none;
+            transition: all 0.3s ease;
+        }
+
+        input:focus, select:focus {
+            border-color: var(--roxo-neon);
+            box-shadow: 0 0 10px rgba(168, 85, 247, 0.2);
+            background: rgba(255, 255, 255, 0.08);
+        }
+
+        .btn-primary {
+            background: linear-gradient(135deg, var(--roxo-neon), #7c3aed);
+            color: #fff;
+            border: none;
+            padding: 0.85rem;
+            border-radius: 8px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            box-shadow: 0 4px 12px rgba(168, 85, 247, 0.2);
+        }
+
+        .btn-primary:hover {
+            opacity: 0.9;
+            box-shadow: 0 0 20px var(--roxo-glow);
+        }
+
+        /* --- TABELA DE TRANSAÇÕES --- */
+        .table-container {
+            overflow-x: auto;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            text-align: left;
+        }
+
+        th {
+            padding: 1rem;
+            color: var(--texto-muted);
+            font-weight: 500;
+            font-size: 0.875rem;
+            border-bottom: 1px solid var(--border-glass);
+        }
+
+        td {
+            padding: 1rem;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.03);
+            font-size: 0.95rem;
+        }
+
+        tr {
+            transition: background 0.2s ease;
+        }
+
+        tr:hover td {
+            background: rgba(255, 255, 255, 0.01);
+        }
+
+        /* Animação Fade-In */
+        @keyframes fadeInRow {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .animate-fade-in {
+            animation: fadeInRow 0.4s ease forwards;
+        }
+
+        /* Classes utilitárias de cor */
+        .text-entrada { color: var(--verde-esmeralda); font-weight: 600; }
+        .text-saida { color: var(--vermelho-saida); font-weight: 600; }
+        
+        .badge {
+            padding: 4px 8px;
+            border-radius: 6px;
+            font-size: 0.75rem;
+            background: rgba(255, 255, 255, 0.06);
+            border: 1px solid var(--border-glass);
+        }
+
+        /* --- SEÇÕES OCULTAS (Dinamismo das abas) --- */
+        .tab-content {
+            display: none;
+        }
+
+        .tab-content.active {
+            display: block;
+        }
+
+        /* Grid de Gráficos na Visão Geral */
+        .charts-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(400px, 1fr));
+            gap: 1.5rem;
+            margin-top: 1.5rem;
+        }
+
+        .chart-box {
+            min-height: 300px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+    </style>
+</head>
+<body>
+
+    <!-- SIDEBAR / PAINEL DE FILTROS (Estilo Power BI) -->
+    <aside>
+        <div class="logo">
+            <i data-lucide="pie-chart"></i>
+            <span>FINANÇAS HUB</span>
+        </div>
+
+        <!-- Painel Geral -->
+        <div class="nav-section">
+            <div class="nav-section-title">Painel Geral</div>
+            <button class="nav-btn active" onclick="switchTab('visao-geral', null, this)">
+                <i data-lucide="layout-dashboard"></i> Visão Geral
+            </button>
+        </div>
+
+        <!-- Meses -->
+        <div class="nav-section">
+            <div class="nav-section-title">Meses (Filtro BI)</div>
+            <div class="sub-menu" id="meses-menu">
+                <!-- Gerado via JS -->
+            </div>
+        </div>
+
+        <!-- Categorias -->
+        <div class="nav-section">
+            <div class="nav-section-title">Categorias</div>
+            <div class="sub-menu" id="categorias-menu">
+                <!-- Gerado via JS -->
+            </div>
+            <div style="padding: 0 0.5rem; margin-top: 0.5rem;">
+                <button class="nav-btn" style="width:100%; font-size: 0.85rem; padding: 0.5rem;" onclick="addNovaCategoriaPrompt()">
+                    <i data-lucide="plus"></i> + Nova Categoria
+                </button>
+            </div>
+        </div>
+    </aside>
+
+    <!-- CONTEÚDO PRINCIPAL -->
+    <main>
+        <header>
+            <h1 class="view-title" id="main-title">Visão Geral</h1>
+            <div class="badge" id="current-filter-badge">Filtro: Todo o Ano</div>
+        </header>
+
+        <!-- CARDS DE MEDIDAS (KPIs) -->
+        <div class="summary-grid">
+            <div class="card">
+                <div class="card-header">
+                    <span>Total Entradas</span>
+                    <i data-lucide="trending-up" class="text-entrada"></i>
+                </div>
+                <div class="card-value text-entrada" id="kpi-entradas">R$ 0,00</div>
+            </div>
+            <div class="card">
+                <div class="card-header">
+                    <span>Total Saídas</span>
+                    <i data-lucide="trending-down" class="text-saida"></i>
+                </div>
+                <div class="card-value text-saida" id="kpi-saidas">R$ 0,00</div>
+            </div>
+            <div class="card">
+                <div class="card-header">
+                    <span>Saldo Líquido</span>
+                    <i data-lucide="wallet"></i>
+                </div>
+                <div class="card-value" id="kpi-saldo">R$ 0,00</div>
+            </div>
+        </div>
+
+        <!-- ABA 1: VISÃO GERAL (GRÁFICOS) -->
+        <div id="visao-geral" class="tab-content active">
+            <div class="charts-grid">
+                <div class="card">
+                    <h3 style="margin-bottom: 1rem;">Fluxo de Caixa Mensal</h3>
+                    <div class="chart-box">
+                        <canvas id="chartMensal"></canvas>
+                    </div>
+                </div>
+                <div class="card">
+                    <h3 style="margin-bottom: 1rem;">Distribuição por Categoria</h3>
+                    <div class="chart-box">
+                        <canvas id="chartCategorias"></canvas>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- ABA 2 & 3: VISÃO DE DADOS -->
+        <div id="visao-dados" class="tab-content">
+            <div class="content-grid" id="main-layout-grid">
+                
+                <!-- Formulário de Nova Transação -->
+                <div class="card" id="form-container">
+                    <h3 style="margin-bottom: 1.25rem; display: flex; align-items: center; gap: 8px;">
+                        <i data-lucide="plus-circle" style="color: var(--roxo-neon);"></i> Nova Transação
+                    </h3>
+                    <form id="transacao-form" onsubmit="salvarTransacao(event)">
+                        <div class="form-group">
+                            <label for="t-nome">Descrição / Nome</label>
+                            <input type="text" id="t-nome" required placeholder="Ex: Mercado Central">
+                        </div>
+                        <div class="form-group">
+                            <label for="t-valor">Valor (R$)</label>
+                            <input type="number" id="t-valor" step="0.01" required placeholder="0,00">
+                        </div>
+                        <div class="form-group">
+                            <label for="t-tipo">Tipo</label>
+                            <select id="t-tipo" required>
+                                <option value="Entrada">Entrada</option>
+                                <option value="Saída">Saída</option>
+                            </select>
+                        </div>
+                        <div class="form-group">
+                            <label for="t-categoria">Categoria</label>
+                            <select id="t-categoria" required>
+                                <!-- Injetado via JS -->
+                            </select>
+                        </div>
+                        <div class="form-group" id="form-group-mes">
+                            <label for="t-mes">Mês de Referência</label>
+                            <select id="t-mes" required>
+                                <!-- Injetado via JS -->
+                            </select>
+                        </div>
+                        <button type="submit" class="btn-primary">Salvar Lançamento</button>
+                    </form>
+                </div>
+
+                <!-- Tabela de Dados Relatórios -->
+                <div class="card">
+                    <h3 style="margin-bottom: 1.25rem;">Registros Encontrados</h3>
+                    <div class="table-container">
+                        <table id="transacoes-table">
+                            <thead>
+                                <tr>
+                                    <th>Descrição</th>
+                                    <th>Mês</th>
+                                    <th>Categoria</th>
+                                    <th>Tipo</th>
+                                    <th>Valor</th>
+                                </tr>
+                            </thead>
+                            <tbody id="table-body">
+                                <!-- Linhas inseridas dinamicamente -->
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+
+            </div>
+        </div>
+
+    </main>
+
+    <!-- CORE LOGIC JAVASCRIPT -->
+    <script>
+        let transacoes = [
+            { id: 1, nome: "Salário Base", valor: 5500.00, tipo: "Entrada", categoria: "Geral", mes: "Janeiro" },
+            { id: 2, nome: "Aluguel Ap", valor: 1200.00, tipo: "Saída", categoria: "Aluguel", mes: "Janeiro" },
+            { id: 3, nome: "Conta de Energia", valor: 250.00, tipo: "Saída", categoria: "Conta de Luz", mes: "Janeiro" },
+            { id: 4, nome: "Internet Fibra", valor: 120.00, tipo: "Saída", categoria: "Internet", mes: "Fevereiro" },
+            { id: 5, nome: "Freelance Design", valor: 1800.00, tipo: "Entrada", categoria: "Geral", mes: "Fevereiro" },
+        ];
+
+        let categorias = ["Moradia", "Aluguel", "Conta Água", "Internet", "Conta de Luz", "Geral"];
+        const meses = ["Janeiro", "Fevereiro", "Março", "Abril", "Maio", "Junho", "Julho", "Agosto", "Setembro", "Outubro", "Novembro", "Dezembro"];
+        
+        let filtroAtivo = { tipo: 'tudo', valor: null };
+
+        let chartMensalRef = null;
+        let chartCategoriasRef = null;
+
+        document.addEventListener("DOMContentLoaded", () => {
+            renderMenus();
+            renderSelectOptions();
+            atualizarPainel();
+            inicializarGraficos();
+            lucide.createIcons();
+        });
+
+        function renderMenus() {
+            const mesesMenu = document.getElementById("meses-menu");
+            mesesMenu.innerHTML = meses.map(m => `
+                <button class="nav-btn sub" onclick="switchTab('mes', '${m}', this)">
+                    <i data-lucide="calendar"></i> ${m}
+                </button>
+            `).join('');
+
+            const catMenu = document.getElementById("categorias-menu");
+            catMenu.innerHTML = categorias.map(c => `
+                <button class="nav-btn sub" onclick="switchTab('categoria', '${c}', this)">
+                    <i data-lucide="tag"></i> ${c}
+                </button>
+            `).join('');
+            lucide.createIcons();
+        }
+
+        function renderSelectOptions() {
+            document.getElementById("t-categoria").innerHTML = categorias.map(c => `<option value="${c}">${c}</option>`).join('');
+            document.getElementById("t-mes").innerHTML = meses.map(m => `<option value="${m}">${m}</option>`).join('');
+        }
+
+        function switchTab(tipo, valor, element) {
+            document.querySelectorAll('.nav-btn').forEach(btn => btn.classList.remove('active'));
+            if(element) element.classList.add('active');
+
+            const viewTitle = document.getElementById("main-title");
+            const badge = document.getElementById("current-filter-badge");
+
+            if (tipo === 'visao-geral') {
+                filtroAtivo = { tipo: 'tudo', valor: null };
+                document.getElementById("visao-geral").classList.add("active");
+                document.getElementById("visao-dados").classList.remove("active");
+                viewTitle.innerText = "Visão Geral";
+                badge.innerText = "Filtro: Todo o Ano";
+                atualizarPainel();
+                rebuildCharts();
+            } else {
+                document.getElementById("visao-geral").classList.remove("active");
+                document.getElementById("visao-dados").classList.add("active");
+                
+                if (tipo === 'mes') {
+                    filtroAtivo = { tipo: 'mes', valor: valor };
+                    viewTitle.innerText = `Relatório: ${valor}`;
+                    badge.innerText = `Filtro Mensal`;
+                    document.getElementById("t-mes").value = valor;
+                } else if (tipo === 'categoria') {
+                    filtroAtivo = { tipo: 'categoria', valor: valor };
+                    viewTitle.innerText = `Categoria: ${valor}`;
+                    badge.innerText = `Filtro por Segmento`;
+                    document.getElementById("t-categoria").value = valor;
+                }
+                atualizarPainel();
+            }
+        }
+
+        function atualizarPainel() {
+            let dadosFiltrados = transacoes.filter(t => {
+                if (filtroAtivo.tipo === 'mes') return t.mes === filtroAtivo.valor;
+                if (filtroAtivo.tipo === 'categoria') return t.categoria === filtroAtivo.valor;
+                return true;
+            });
+
+            let entradas = dadosFiltrados.filter(t => t.tipo === "Entrada").reduce((acc, cur) => acc + cur.valor, 0);
+            let saidas = dadosFiltrados.filter(t => t.tipo === "Saída").reduce((acc, cur) => acc + cur.valor, 0);
+            let saldo = entradas - saidas;
+
+            document.getElementById("kpi-entradas").innerText = formatarMoeda(entradas);
+            document.getElementById("kpi-saidas").innerText = formatarMoeda(saidas);
+            
+            const kpiSaldo = document.getElementById("kpi-saldo");
+            kpiSaldo.innerText = formatarMoeda(saldo);
+            kpiSaldo.className = "card-value " + (saldo >= 0 ? "text-entrada" : "text-saida");
+
+            renderTabela(dadosFiltrados);
+        }
+
+        function renderTabela(lista) {
+            const tbody = document.getElementById("table-body");
+            tbody.innerHTML = "";
+
+            if(lista.length === 0) {
+                tbody.innerHTML = `<tr><td colspan="5" style="text-align:center; color:var(--texto-muted);">Nenhum lançamento encontrado para este contexto.</td></tr>`;
+                return;
+            }
+
+            lista.forEach(t => {
+                const tr = document.createElement("tr");
+                tr.className = "animate-fade-in";
+                tr.innerHTML = `
+                    <td>${t.nome}</td>
+                    <td><span class="badge">${t.mes}</span></td>
+                    <td><span class="badge">${t.categoria}</span></td>
+                    <td class="${t.tipo === 'Entrada' ? 'text-entrada' : 'text-saida'}">${t.tipo}</td>
+                    <td class="${t.tipo === 'Entrada' ? 'text-entrada' : 'text-saida'}">${formatarMoeda(t.valor)}</td>
+                `;
+                tbody.appendChild(tr);
+            });
+        }
+
+        function salvarTransacao(e) {
+            e.preventDefault();
+
+            const nome = document.getElementById("t-nome").value;
+            const valor = parseFloat(document.getElementById("t-valor").value);
+            const tipo = document.getElementById("t-tipo").value;
+            const categoria = document.getElementById("t-categoria").value;
+            const mes = document.getElementById("t-mes").value;
+
+            const novaTransacao = {
+                id: Date.now(),
+                nome,
+                valor,
+                tipo,
+                categoria,
+                mes
+            };
+
+            transacoes.push(novaTransacao);
+            document.getElementById("transacao-form").reset();
+            atualizarPainel();
+            
+            if(filtroAtivo.tipo === 'mes') document.getElementById("t-mes").value = filtroAtivo.valor;
+            if(filtroAtivo.tipo === 'categoria') document.getElementById("t-categoria").value = filtroAtivo.valor;
+        }
+
+        function addNovaCategoriaPrompt() {
+            const novaCat = prompt("Digite o nome da nova categoria:");
+            if (novaCat && novaCat.trim() !== "") {
+                const formatada = novaCat.trim();
+                if(!categorias.includes(formatada)) {
+                    categorias.push(formatada);
+                    renderMenus();
+                    renderSelectOptions();
+                } else {
+                    alert("Esta categoria já existe!");
+                }
+            }
+        }
+
+        function inicializarGraficos() {
+            const ctxMensal = document.getElementById('chartMensal').getContext('2d');
+            const ctxCategorias = document.getElementById('chartCategorias').getContext('2d');
+
+            const dadosProcessados = processarDadosMensais();
+
+            chartMensalRef = new Chart(ctxMensal, {
+                type: 'bar',
+                data: {
+                    labels: meses,
+                    datasets: [
+                        {
+                            label: 'Entradas',
+                            data: dadosProcessados.entradas,
+                            backgroundColor: '#10b981',
+                            borderRadius: 6
+                        },
+                        {
+                            label: 'Saídas',
+                            data: dadosProcessados.saidas,
+                            backgroundColor: '#ef4444',
+                            borderRadius: 6
+                        }
+                    ]
+                },
+                options: configGraficoGenerica()
+            });
+
+            const dadosCat = processarDadosCategorias();
+            chartCategoriasRef = new Chart(ctxCategorias, {
+                type: 'doughnut',
+                data: {
+                    labels: dadosCat.labels,
+                    datasets: [{
+                        data: dadosCat.valores,
+                        backgroundColor: ['#a855f7', '#10b981', '#3b82f6', '#f59e0b', '#ec4899', '#6366f1', '#14b8a6'],
+                        borderWidth: 0
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: {
+                        legend: { position: 'right', labels: { color: '#9ca3af' } }
+                    }
+                }
+            });
+        }
+
+        function rebuildCharts() {
+            if(!chartMensalRef || !chartCategoriasRef) return;
+            
+            const dm = processarDadosMensais();
+            chartMensalRef.data.datasets[0].data = dm.entradas;
+            chartMensalRef.data.datasets[1].data = dm.saidas;
+            chartMensalRef.update();
+
+            const dc = processarDadosCategorias();
+            chartCategoriasRef.data.labels = dc.labels;
+            chartCategoriasRef.data.datasets[0].data = dc.valores;
+            chartCategoriasRef.update();
+        }
+
+        function processarDadosMensais() {
+            let entradas = Array(12).fill(0);
+            let saidas = Array(12).fill(0);
+
+            transacoes.forEach(t => {
+                let idx = meses.indexOf(t.mes);
+                if(idx !== -1) {
+                    if(t.tipo === 'Entrada') entradas[idx] += t.valor;
+                    else saidas[idx] += t.valor;
+                }
+            });
+            return { entradas, saidas };
+        }
+
+        function processarDadosCategorias() {
+            let resumo = {};
+            transacoes.filter(t => t.tipo === 'Saída').forEach(t => {
+                resumo[t.categoria] = (resumo[t.categoria] || 0) + t.valor;
+            });
+            return {
+                labels: Object.keys(resumo),
+                valores: Object.values(resumo)
+            };
+        }
+
+        function configGraficoGenerica() {
+            return {
+                responsive: true,
+                maintainAspectRatio: false,
+                plugins: {
+                    legend: { labels: { color: '#9ca3af' } }
+                },
+                scales: {
+                    x: { grid: { display: false }, ticks: { color: '#9ca3af' } },
+                    y: { grid: { color: 'rgba(255,255,255,0.05)' }, ticks: { color: '#9ca3af' } }
+                }
+            };
+        }
+
+        function formatarMoeda(valor) {
+            return valor.toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' });
+        }
+    </script>
+</body>
+</html>
